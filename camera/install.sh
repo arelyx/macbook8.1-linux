@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 
 [ -f "$here/driver/dkms.conf" ] && [ -f "$here/firmware/Makefile" ] || {
-	echo "driver/ or firmware/ is empty. Run: git submodule update --init" >&2; exit 1; }
+	echo "driver/ or firmware/ is missing from this checkout" >&2; exit 1; }
 command -v dkms >/dev/null || { echo "missing dkms (sudo apt install dkms linux-headers-\$(uname -r))" >&2; exit 1; }
 
 # 1. Firmware and sensor calibration files.
@@ -21,7 +21,7 @@ state=$(dkms status "facetimehd/$ver")   # captured first: grep -q on the pipe t
 if [ -z "$state" ]; then
 	sudo rm -rf "/usr/src/facetimehd-$ver"
 	sudo mkdir "/usr/src/facetimehd-$ver"
-	(cd "$here/driver" && git archive HEAD) | sudo tar -x -C "/usr/src/facetimehd-$ver"
+	sudo cp -r "$here/driver/." "/usr/src/facetimehd-$ver/"
 	sudo dkms add -m facetimehd -v "$ver"
 fi
 grep -q "$(uname -r).*installed" <<<"$state" || sudo dkms install -m facetimehd -v "$ver"

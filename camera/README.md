@@ -26,7 +26,9 @@ captured there. Suspend/resume is untested.
 The firmware and calibration files are cut out of Apple's macOS 10.12.6 combo update,
 downloaded from `updates.cdn-apple.com` (about 17 MB of byte ranges, not the whole update).
 The 12" MacBook needs firmware **5.60.0**; the older 1.43.0 does not know this sensor.
-The extracted files stay untracked inside `firmware/` and are not part of this repo.
+The extracted files are git-ignored inside `firmware/` and are not part of this repo.
+`driver/` and `firmware/` are copies of the two upstream projects (GPL-2.0, see `UPSTREAM.md`
+in each).
 
 ### Why `fetch-firmware.sh` exists
 

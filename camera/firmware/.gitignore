@@ -1,0 +1,18 @@
+*.cmd
+*~
+*.o
+Module.symvers
+*.ko
+*.mod.c
+modules.order
+firmware.bin
+AppleCameraInterface
+.tmp_versions
+description-pak
+doc-pak
+*.deb
+*.tgz
+# Extracted from Apple's macOS update by ../fetch-firmware.sh; not redistributed here.
+*_01XX.dat
+AppleCameraAssistant
+AppleCameraAssistant.chunk

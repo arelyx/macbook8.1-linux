@@ -23,7 +23,7 @@ as "driver loaded and output device present", not by ear.
 
 ```
 sudo apt install git dkms build-essential linux-headers-$(uname -r) acpica-tools cpio curl xz-utils wget
-git clone --recurse-submodules <this repo> ~/src/macbook8.1-linux
+git clone https://github.com/arelyx/macbook8.1-linux ~/src/macbook8.1-linux
 cd ~/src/macbook8.1-linux
 
 keyboard/install.sh      # may need an external USB keyboard to get this far
@@ -63,13 +63,24 @@ The 25.10 to 26.04 upgrade (kernel 6.17 to 7.0) needed no changes to anything he
 keyboard/    install.sh, README
 wifi/        brcmfmac-macbook.conf, README
 bluetooth/   install.sh, modprobe file, acpi/build-override.sh, README (includes how the fix was found)
-camera/      install.sh, fetch-firmware.sh, README; driver/ and firmware/ are git submodules
-speaker/     install.sh, README; driver/ is a git submodule
+camera/      install.sh, fetch-firmware.sh, README; driver/ and firmware/ are copies of upstream projects
+speaker/     install.sh, README; driver/ is a copy of an upstream project
 ```
 
-The three submodules are other people's projects, pinned to the commits that work here.
-If one of them disappears from GitHub this repo can no longer be set up from scratch, so
-it is worth forking them. The speaker driver in particular is a small one-person project.
+## Other people's work, and licences
+
+Three folders are copies of other projects, at the commits that work on this machine. They
+are included so the setup does not depend on those repositories staying online. Each has
+an `UPSTREAM.md` naming its source and commit.
+
+| Folder | Source | Licence |
+|---|---|---|
+| `camera/driver/` | https://github.com/patjak/facetimehd | GPL-2.0 (`LICENSE` in the folder) |
+| `camera/firmware/` | https://github.com/patjak/facetimehd-firmware | GPL-2.0 (`LICENSE` in the folder) |
+| `speaker/driver/` | https://github.com/omnidecker/macbook8.1-speaker-driver | no licence file upstream; its kernel-derived sources are marked GPL-2.0-or-later. See `speaker/driver/UPSTREAM.md` |
+
+The speaker driver is the hard part of this whole setup and is entirely that author's work.
+Everything outside those three folders was written for this repo.
 
 Apple's files are deliberately not in this repo: the camera firmware is downloaded from
 Apple by `camera/fetch-firmware.sh`, and the ACPI table is read from the machine by

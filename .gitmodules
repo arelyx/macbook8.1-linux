@@ -1,9 +1,0 @@
-[submodule "camera/driver"]
-	path = camera/driver
-	url = https://github.com/patjak/facetimehd.git
-[submodule "camera/firmware"]
-	path = camera/firmware
-	url = https://github.com/patjak/facetimehd-firmware.git
-[submodule "speaker/driver"]
-	path = speaker/driver
-	url = https://github.com/omnidecker/macbook8.1-speaker-driver.git

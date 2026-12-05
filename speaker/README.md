@@ -1,9 +1,10 @@
 # Speakers
 
 The stock kernel detects the CS4208 audio chip but cannot make the built-in speakers play.
-The fix is a third-party project, pinned here as the `driver/` submodule:
+The fix is a third-party project. `driver/` is an unmodified copy of it:
 
 - https://github.com/omnidecker/macbook8.1-speaker-driver at commit `e4134fb`
+- attribution and licence notes: `driver/UPSTREAM.md`
 - `driver/README.md` explains installation, `driver/HOW_IT_WORKS.md` explains the problem.
 
 None of it was written for this repo. It patches three kernel audio modules
