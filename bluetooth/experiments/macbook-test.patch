@@ -1,0 +1,44 @@
+--- hci_bcm.c.orig	2026-12-04 22:08:01.886195231 -0800
++++ hci_bcm.c	2026-12-04 22:09:25.224557925 -0800
+@@ -281,10 +281,6 @@
+ 	if (err)
+ 		goto err_txco_clk_disable;
+ 
+-	err = dev->set_device_wakeup(dev, powered);
+-	if (err)
+-		goto err_revert_shutdown;
+-
+ 	if (!powered && dev->res_enabled) {
+ 		clk_disable_unprepare(dev->txco_clk);
+ 		clk_disable_unprepare(dev->lpo_clk);
+@@ -304,8 +300,6 @@
+ 
+ 	return 0;
+ 
+-err_revert_shutdown:
+-	dev->set_shutdown(dev, !powered);
+ err_txco_clk_disable:
+ 	if (powered && !dev->res_enabled)
+ 		clk_disable_unprepare(dev->txco_clk);
+@@ -1014,6 +1008,10 @@
+ 	return 0;
+ }
+ 
++static uint apple_baud;
++module_param(apple_baud, uint, 0644);
++MODULE_PARM_DESC(apple_baud, "TEST: override Apple UART baud");
++
+ static int bcm_apple_get_resources(struct bcm_device *dev)
+ {
+ 	struct acpi_device *adev = ACPI_COMPANION(dev->dev);
+@@ -1028,6 +1026,10 @@
+ 	if (!acpi_dev_get_property(adev, "baud", ACPI_TYPE_BUFFER, &obj) &&
+ 	    obj->buffer.length == 8)
+ 		dev->init_speed = *(u64 *)obj->buffer.pointer;
++	if (apple_baud) {
++		dev_info(dev->dev, "TEST apple_baud override %u (acpi %u)\n", apple_baud, dev->init_speed);
++		dev->init_speed = apple_baud;
++	}
+ 
+ 	dev->set_device_wakeup = bcm_apple_set_device_wakeup;
+ 	dev->set_shutdown = bcm_apple_set_shutdown;
