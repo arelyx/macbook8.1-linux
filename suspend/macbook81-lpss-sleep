@@ -1,0 +1,100 @@
+#!/usr/bin/python3 -I
+"""systemd sleep hook for the MacBook8,1: keep the keyboard, touchpad and Bluetooth
+working across suspend.
+
+The keyboard/touchpad SPI controller (00:15.4) and the Bluetooth UART (00:15.5) are
+Intel LPSS devices. After S3 the firmware leaves them held in reset with the SPI clock
+off (private registers at BAR0 + 0x800/0x804 read back as zero), and the Linux drivers
+for these PCI-mode devices never undo that. Every transfer then times out.
+
+Before sleep: remember the registers, unload the Bluetooth UART driver, unbind the SPI
+driver. After wake: release the resets, put the clock back, bind and load them again.
+
+Installed as /usr/lib/systemd/system-sleep/macbook81-lpss; systemd calls it with
+"pre" or "post" as the first argument. Notes: ~/src/macbook8.1-linux/suspend/README.md
+"""
+import json, mmap, os, struct, subprocess, sys, time
+
+SPI = "0000:00:15.4"
+UART = "0000:00:15.5"
+SPI_DRIVER = "/sys/bus/pci/drivers/pxa2xx_spi_pci"
+STATE = "/run/macbook81-lpss.json"
+CLK, RESETS = 0x800, 0x804
+SPI_CLK_DEFAULT = 0x80190005      # what the firmware sets at boot on this machine
+
+
+def log(msg):
+    print("macbook81-lpss: " + msg, flush=True)
+
+
+def regs(dev):
+    fd = os.open("/sys/bus/pci/devices/%s/resource0" % dev, os.O_RDWR | os.O_SYNC)
+    return mmap.mmap(fd, 0x1000, mmap.MAP_SHARED, mmap.PROT_READ | mmap.PROT_WRITE)
+
+
+def rd(m, off):
+    return struct.unpack_from("<I", m, off)[0]
+
+
+def wr(m, off, val):
+    struct.pack_into("<I", m, off, val)
+
+
+def sysfs_write(path, text):
+    try:
+        with open(path, "w") as f:
+            f.write(text)
+        return True
+    except OSError as e:
+        log("write %s failed: %s" % (path, e))
+        return False
+
+
+def spi_bound():
+    return os.path.exists(os.path.join(SPI_DRIVER, SPI))
+
+
+def pre():
+    state = {"spi_clk": rd(regs(SPI), CLK), "bluetooth": False}
+    if os.path.exists("/sys/module/hci_uart"):
+        state["bluetooth"] = subprocess.call(["rmmod", "hci_uart"]) == 0
+    if spi_bound():
+        sysfs_write(os.path.join(SPI_DRIVER, "unbind"), SPI)
+    with open(STATE, "w") as f:
+        json.dump(state, f)
+    log("before sleep: spi clk=%08x, bluetooth driver unloaded=%s" % (state["spi_clk"], state["bluetooth"]))
+
+
+def post():
+    try:
+        with open(STATE) as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {"spi_clk": 0, "bluetooth": True}
+    clk = state.get("spi_clk") or SPI_CLK_DEFAULT
+
+    for dev in (SPI, UART):
+        m = regs(dev)
+        before = (rd(m, CLK), rd(m, RESETS))
+        wr(m, RESETS, 0)
+        time.sleep(0.01)
+        wr(m, RESETS, 3)                       # release both resets
+        if dev == SPI:
+            wr(m, CLK, clk & 0x7fffffff)       # divider, then latch it with bit 31
+            wr(m, CLK, clk | 0x80000000)
+        time.sleep(0.01)
+        log("%s clk/resets %08x/%08x -> %08x/%08x" % (dev, before[0], before[1], rd(m, CLK), rd(m, RESETS)))
+
+    if not spi_bound():
+        sysfs_write(os.path.join(SPI_DRIVER, "bind"), SPI)
+    if state.get("bluetooth"):
+        subprocess.call(["modprobe", "hci_uart"])
+    log("after wake: keyboard driver bound=%s" % spi_bound())
+
+
+if __name__ == "__main__":
+    action = sys.argv[1] if len(sys.argv) > 1 else ""
+    if action == "pre":
+        pre()
+    elif action == "post":
+        post()

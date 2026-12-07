@@ -2,7 +2,8 @@
 
 **Status: working** on Ubuntu 26.04.1 (kernel 7.0.0-44) and before that on 25.10 (kernels
 6.17.0-8 and 6.17.0-41). The adapter comes up on its own at every boot as a BCM4350C0.
-Not yet tested: pairing a real device, audio quality, suspend/resume.
+Not yet tested: pairing a real device, audio quality. Bluetooth does not survive a suspend
+without the hook in [`../suspend/`](../suspend/); with it, it does.
 
 ## The fix
 

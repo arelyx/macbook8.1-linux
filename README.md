@@ -14,9 +14,10 @@ last checked (2026-12-05).
 | Bluetooth (BCM4350C0, UART) | No | ACPI override + one blacklist line: [`bluetooth/`](bluetooth/) | working |
 | Speakers (CS4208) | No | third-party DKMS driver: [`speaker/`](speaker/) | driver loads, output device present |
 | Camera (FaceTime HD) | No | third-party DKMS driver + Apple firmware: [`camera/`](camera/) | working |
+| Suspend / resume | No: keyboard, touchpad and Bluetooth dead after wake | a sleep hook: [`suspend/`](suspend/) | working, tested once |
 
-Not tested yet on any kernel: suspend/resume with Bluetooth and the camera, and pairing an
-actual Bluetooth device. After the move to kernel 7.0 the speakers were checked only as far
+Not tested yet on any kernel: the camera after a suspend, long or repeated suspends, and
+pairing an actual Bluetooth device. After the move to kernel 7.0 the speakers were checked only as far
 as "driver loaded and output device present", not by ear.
 
 ## Setting up a fresh install
@@ -30,6 +31,7 @@ keyboard/install.sh      # may need an external USB keyboard to get this far
 bluetooth/install.sh
 camera/install.sh
 speaker/install.sh
+suspend/install.sh
 sudo install -m644 wifi/brcmfmac-macbook.conf /etc/modprobe.d/
 sudo reboot
 ```
@@ -38,7 +40,8 @@ Each script can be run again without harm. Each folder's README says what the sc
 changes, how to check it worked, and how to undo it.
 
 How far the scripts have been tested: the keyboard, Bluetooth and camera scripts were run on
-the already-configured machine, where they correctly found nothing to do. The pieces with
+the already-configured machine, where they correctly found nothing to do. The suspend hook
+was tested with a real suspend. The pieces with
 real logic were tested separately (rebuilding the ACPI override from a pristine table, and
 fetching the camera firmware from scratch; both reproduced what is installed). **None of
 them has been run end to end on a fresh install.** `speaker/install.sh` only calls the
@@ -65,6 +68,7 @@ wifi/        brcmfmac-macbook.conf, README
 bluetooth/   install.sh, modprobe file, acpi/build-override.sh, README (includes how the fix was found)
 camera/      install.sh, fetch-firmware.sh, README; driver/ and firmware/ are copies of upstream projects
 speaker/     install.sh, README; driver/ is a copy of an upstream project
+suspend/     install.sh, the sleep hook, README
 ```
 
 ## Other people's work, and licences
