@@ -37,8 +37,8 @@ journalctl -k -b | grep 'MB81'              # the patched codec driver logging
 ## State on this machine
 
 - Worked audibly on Ubuntu 25.10, kernel 6.17.
-- After the upgrade to 26.04 / kernel 7.0.0-44 the driver rebuilt on its own, loads, and the
-  speaker output is present. Not yet confirmed by ear.
+- After the upgrade to 26.04 / kernel 7.0.0-44 the driver rebuilt on its own and the
+  speakers still play (confirmed by ear, 2026-12-07).
 - Upstream says headphone/speaker switching is still rough.
 - `/usr/src` also contains an older `macbook12-audio-driver-0.1` directory. DKMS does not
   list it, so it appears to be a leftover; it was left alone.

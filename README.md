@@ -12,13 +12,12 @@ last checked (2026-12-05).
 | Keyboard, touchpad | Not confirmed either way | two modules in the initramfs: [`keyboard/`](keyboard/) | working |
 | Wi-Fi (BCM4350) | Yes | one stability option: [`wifi/`](wifi/) | working |
 | Bluetooth (BCM4350C0, UART) | No | ACPI override + one blacklist line: [`bluetooth/`](bluetooth/) | working |
-| Speakers (CS4208) | No | third-party DKMS driver: [`speaker/`](speaker/) | driver loads, output device present |
+| Speakers (CS4208) | No | third-party DKMS driver: [`speaker/`](speaker/) | working |
 | Camera (FaceTime HD) | No | third-party DKMS driver + Apple firmware: [`camera/`](camera/) | working |
 | Suspend / resume | No: keyboard, touchpad and Bluetooth dead after wake | a sleep hook: [`suspend/`](suspend/) | working, tested once |
 
 Not tested yet on any kernel: the camera after a suspend, long or repeated suspends, and
-pairing an actual Bluetooth device. After the move to kernel 7.0 the speakers were checked only as far
-as "driver loaded and output device present", not by ear.
+pairing an actual Bluetooth device.
 
 ## Setting up a fresh install
 

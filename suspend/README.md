@@ -85,6 +85,5 @@ sudo rm /usr/lib/systemd/system-sleep/macbook81-lpss
   this hook and is independent of it.
 - The camera driver re-initialises itself on resume; whether the camera actually works
   after a wake has not been checked.
-- Hibernate was also set up on this machine (16 GB swap file, `resume=` and
-  `resume_offset=` on the kernel command line, a polkit rule re-enabling it) but has not
-  been tested, so it is not scripted here.
+- Hibernate is not set up. It was configured briefly as a fallback and removed again,
+  untested, once suspend worked.
